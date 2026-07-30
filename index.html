@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- 
+      Название: mugsy mugs shop
+      Перевод: магазин кружек магзи
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>mugsy mugs shop</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Geologica:wght@400;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =============================================
+           Название: mugsy mugs shop
+           Перевод: магазин кружек магзи
+           Версия: 2.0 (мобильная)
+           ============================================= */
+        
+        :root {
+            --sage-main: #9cb39e;
+            --sage-hover: #b5ccb7;
+            --sage-bg: rgba(156, 179, 158, 0.15);
+            --sky-bg: radial-gradient(circle at 50% 50%, #0c1412 0%, #060908 100%);
+            --star-color: 255, 255, 255;
+            --star-opacity: 0.15;
+            --cursor-glow-color: rgba(156, 179, 158, 0.15);
+            --text-dark: #f0f0f0;
+            --text-muted: #a0a5ab;
+            --bg-page: #0a0e14;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --nav-bg: rgba(15, 20, 28, 0.75);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            --btn-text: #0a0e14;
+            --ui-bg: transparent;
+            --mouse-x: 0.5;
+            --mouse-y: 0.5;
+        }
+
+        [data-theme="light"] {
+            --sage-main: #6b8e70;
+            --sage-hover: #527057;
+            --sage-bg: #eef2ef;
+            --sky-bg: var(--bg-page);
+            --star-color: 107, 142, 112;
+            --star-opacity: 0.35;
+            --cursor-glow-color: rgba(107, 142, 112, 0.12);
+            --text-dark: #3d3d3c;
+            --text-muted: #8a8a88;
+            --bg-page: #f7f7f6;
+            --bg-card: #ffffff;
+            --nav-bg: rgba(247, 247, 246, 0.85);
+            --border-color: rgba(0, 0, 0, 0.05);
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            --btn-text: #fff;
+            --ui-bg: #fff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ── Global Illuminating Cursor Glow (отключаем на мобиле) ── */
+        .global-glow {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            background: radial-gradient(
+                circle 300px at calc(var(--mouse-x) * 100vw) calc(var(--mouse-y) * 100vh),
+                var(--cursor-glow-color),
+                transparent 100%
+            );
+            transition: background 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            .global-glow {
+                display: none;
+            }
+        }
+
+        /* ── The Night Sky ── */
+        .night-sky {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: var(--sky-bg);
+            pointer-events: none;
+            transition: background 0.6s ease;
+            perspective: 600px;
+            overflow: hidden;
+        }
+
+        .sky-parallax {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform: translate(
+                calc((var(--mouse-x) - 0.5) * 25px),
+                calc((var(--mouse-y) - 0.5) * 25px)
+            );
+            transition: transform 0.15s ease-out;
+        }
+
+        @media (max-width: 768px) {
+            .sky-parallax {
+                transform: none !important;
+            }
+        }
+
+        .star-rotation {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            animation: sky-drift 300s linear infinite;
+        }
+
+        @keyframes sky-drift {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stars {
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(
+                    circle,
+                    rgba(var(--star-color), var(--star-opacity)) 1px,
+                    transparent 1px
+                ),
+                radial-gradient(
+                    circle,
+                    rgba(var(--star-color), calc(var(--star-opacity) * 0.6)) 1px,
+                    transparent 1px
+                );
+            background-size: 100px 100px, 180px 180px;
+            background-position: 0 0, 40px 60px;
+            transition: background-image 0.6s ease;
+        }
+
+        /* ============================================
+           НАВИГАЦИЯ (адаптивная)
+           ============================================ */
+        .nav-container {
+            position: sticky;
+            top: 0.8rem;
+            z-index: 50;
+            padding: 0 0.8rem;
+            pointer-events: none;
+        }
+
+        .navbar {
+            max-width: 850px;
+            margin: 0 auto;
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: auto;
+            transition: background 0.4s, border-color 0.4s;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-brand {
+            font-family: "Geologica", sans-serif;
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: var(--sage-hover);
+            flex-shrink: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-family: "Geologica", sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            transition: color 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover {
+            color: var(--sage-main);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-shrink: 0;
+        }
+
+        /* ── Theme Switch ── */
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.08);
+            transition: 0.4s;
+            border-radius: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        :root .slider {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        [data-theme="light"] .slider {
+            background-color: rgba(0, 0, 0, 0.06);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background-color: transparent;
+            border: 2px solid var(--sage-main);
+            transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s;
+            border-radius: 50%;
+            box-sizing: border-box;
+            z-index: 2;
+            box-shadow: 0 0 8px rgba(156, 179, 158, 0.4);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .icon {
+            font-size: 12px;
+            z-index: 1;
+            line-height: 1;
+            user-select: none;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ── Cart ── */
+        .nav-cart {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--sage-main);
+            color: var(--btn-text);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-family: "Geologica", sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .nav-cart:hover {
+            background: var(--sage-hover);
+        }
+
+        .nav-cart svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .cart-count {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.8rem;
+        }
+
+        .cart-count.pop {
+            animation: pop 0.2s ease;
+        }
+
+        @keyframes pop {
+            50% { transform: scale(1.4); }
+        }
+
+        /* ============================================
+           МОБИЛЬНОЕ МЕНЮ (бургер)
+           ============================================ */
+        .mobile-menu-toggle {
+            display: none;
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+        }
+
+        .mobile-menu-toggle:hover {
+            border-color: var(--sage-main);
+            background: var(--sage-bg);
+        }
+
+        .mobile-menu-toggle svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .mobile-menu-open .mobile-menu-toggle .menu-icon {
+            display: none;
+        }
+        .mobile-menu-open .mobile-menu-toggle .close-icon {
+            display: block;
+        }
+        .mobile-menu-toggle .close-icon {
+            display: none;
+        }
+
+        .mobile-nav-links {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px 0 4px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 4px;
+        }
+
+        .mobile-nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-family: "Geologica", sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .mobile-nav-links a:hover,
+        .mobile-nav-links a:active {
+            background: var(--sage-bg);
+            color: var(--sage-main);
+        }
+
+        .mobile-menu-open .mobile-nav-links {
+            display: flex;
+        }
+
+        @media (max-width: 600px) {
+            .nav-links {
+                display: none;
+            }
+            .mobile-menu-toggle {
+                display: inline-flex;
+            }
+            .navbar {
+                padding: 0.5rem 0.8rem;
+                border-radius: 20px;
+            }
+            .nav-brand {
+                font-size: 0.95rem;
+            }
+            .nav-cart {
+                padding: 4px 10px;
+                font-size: 0.7rem;
+            }
+            .nav-cart svg {
+                width: 14px;
+                height: 14px;
+            }
+            .theme-switch {
+                width: 44px;
+                height: 22px;
+            }
+            .slider:before {
+                height: 17px;
+                width: 17px;
+            }
+            input:checked + .slider:before {
+                transform: translateX(21px);
+            }
+            .icon {
+                font-size: 10px;
+                width: 15px;
+                height: 15px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .nav-container {
+                top: 0.4rem;
+                padding: 0 0.4rem;
+            }
+            .navbar {
+                padding: 0.4rem 0.6rem;
+                border-radius: 16px;
+            }
+            .nav-brand {
+                font-size: 0.8rem;
+            }
+            .nav-actions {
+                gap: 0.4rem;
+            }
+            .nav-cart {
+                padding: 3px 8px;
+                font-size: 0.65rem;
+            }
+            .theme-switch {
+                width: 38px;
+                height: 20px;
+            }
+            .slider:before {
+                height: 15px;
+                width: 15px;
+            }
+            input:checked + .slider:before {
+                transform: translateX(17px);
+            }
+        }
+
+        /* ============================================
+           HERO
+           ============================================ */
+        .hero {
+            text-align: center;
+            padding: 3rem 1.5rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .eyebrow {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .title {
+            font-family: "Geologica", sans-serif;
+            font-weight: 900;
+            font-size: clamp(2.2rem, 6vw, 4.5rem);
+            letter-spacing: -0.03em;
+            margin: 0.4rem 0;
+            color: var(--text-dark);
+            transition: color 0.4s;
+            line-height: 1.1;
+        }
+
+        .divider {
+            width: 50px;
+            height: 3px;
+            background: var(--sage-main);
+            border-radius: 2px;
+            transition: background 0.4s;
+        }
+
+        .subtitle {
+            font-family: "Cormorant Garamond", serif;
+            font-style: italic;
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            margin-top: 0.8rem;
+            color: var(--text-muted);
+            max-width: 400px;
+            transition: color 0.4s;
+            padding: 0 16px;
+        }
+
+        .hero-icon {
+            width: 38px;
+            height: 38px;
+            margin-top: 1.2rem;
+            color: var(--sage-main);
+            opacity: 0.5;
+            transition: color 0.4s;
+        }
+
+        @media (max-width: 400px) {
+            .hero {
+                padding: 2rem 1rem 1.5rem;
+            }
+            .eyebrow {
+                font-size: 0.55rem;
+            }
+            .title {
+                font-size: clamp(1.8rem, 5vw, 2.5rem);
+            }
+            .subtitle {
+                font-size: 0.9rem;
+            }
+            .hero-icon {
+                width: 30px;
+                height: 30px;
+            }
+        }
+
+        /* ============================================
+           GRID
+           ============================================ */
+        .store-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem 4rem;
+        }
+
+        @media (max-width: 600px) {
+            .store-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+                padding: 0 0.8rem 3rem;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .store-grid {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+                padding: 0 0.8rem 2.5rem;
+            }
+        }
+
+        /* ============================================
+           CARDS
+           ============================================ */
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s, box-shadow 0.3s, background 0.4s, border-color 0.4s;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        @media (min-width: 601px) {
+            .card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+            }
+        }
+
+        .img-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.8s ease;
+        }
+
+        .product-img.is-revealed {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* ── Hover Bar (на десктопе) ── */
+        .hover-bar {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            width: calc(100% - 24px);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 10;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        @media (min-width: 601px) {
+            .card:hover .hover-bar {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+                pointer-events: auto;
+            }
+        }
+
+        /* На мобиле кнопка всегда видна */
+        @media (max-width: 600px) {
+            .hover-bar {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+                pointer-events: auto;
+                bottom: 8px;
+                width: calc(100% - 16px);
+            }
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 12px;
+            border-radius: 999px;
+            border: none;
+            background: var(--sage-main);
+            color: var(--btn-text);
+            font-family: "Geologica", sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            touch-action: manipulation;
+        }
+
+        .add-to-cart:hover {
+            background: var(--sage-hover);
+        }
+
+        .add-to-cart:active {
+            transform: scale(0.96);
+        }
+
+        @media (max-width: 420px) {
+            .add-to-cart {
+                padding: 10px;
+                font-size: 0.7rem;
+            }
+        }
+
+        .card-body {
+            padding: 1rem 1rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .card-header h2 {
+            font-family: "Geologica", sans-serif;
+            font-weight: 700;
+            font-size: clamp(1rem, 2vw, 1.15rem);
+            line-height: 1.2;
+            color: var(--text-dark);
+        }
+
+        .price {
+            font-family: "JetBrains Mono", monospace;
+            font-weight: 700;
+            color: var(--text-dark);
+            font-size: clamp(0.85rem, 1.5vw, 0.95rem);
+            white-space: nowrap;
+        }
+
+        .description {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        @media (max-width: 420px) {
+            .card-body {
+                padding: 0.8rem 0.8rem 1rem;
+            }
+            .description {
+                font-size: 0.75rem;
+                -webkit-line-clamp: 2;
+            }
+        }
+
+        /* ── Variants ── */
+        .variants {
+            margin-top: 0.2rem;
+        }
+
+        .variant-label-title {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .variant-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .v-btn input[type="radio"] {
+            display: none;
+        }
+
+        .v-ui {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 99px;
+            font-size: 0.65rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+            background: var(--ui-bg);
+            touch-action: manipulation;
+        }
+
+        .v-btn input[type="radio"]:checked + .v-ui {
+            border-color: var(--sage-main);
+            background: var(--sage-bg);
+            color: var(--text-dark);
+        }
+
+        .v-btn:hover input:not(:checked) + .v-ui {
+            border-color: var(--sage-main);
+        }
+
+        .v-btn:active .v-ui {
+            transform: scale(0.95);
+        }
+
+        .swatch {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            outline: none;
+            transition: border-color 0.2s;
+            background: var(--ui-bg);
+            color: var(--text-dark);
+            touch-action: manipulation;
+        }
+
+        .text-input:focus {
+            border-color: var(--sage-main);
+        }
+
+        @media (max-width: 420px) {
+            .v-ui {
+                font-size: 0.6rem;
+                padding: 2px 6px;
+            }
+            .swatch {
+                width: 8px;
+                height: 8px;
+            }
+            .text-input {
+                padding: 5px 8px;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-page);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--sage-main);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="global-glow"></div>
+
+    <!-- NIGHT SKY -->
+    <div class="night-sky">
+        <div class="sky-parallax">
+            <div class="star-rotation">
+                <div class="stars"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <div class="nav-container">
+        <nav class="navbar" id="navbar">
+            <div class="nav-brand">Mugsy's</div>
+
+            <div class="nav-links">
+                <a href="#">Home</a>
+                <a href="#">Products</a>
+                <a href="#">About</a>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+                <svg class="menu-icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                <svg class="close-icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+
+            <div class="mobile-nav-links" id="mobileNavLinks">
+                <a href="#">Home</a>
+                <a href="#">Products</a>
+                <a href="#">About</a>
+            </div>
+
+            <div class="nav-actions">
+                <label class="theme-switch" for="theme-toggle" aria-label="Toggle Theme">
+                    <input type="checkbox" id="theme-toggle" checked>
+                    <div class="slider">
+                        <span class="icon sun">☀️</span>
+                        <span class="icon moon">🌙</span>
+                    </div>
+                </label>
+
+                <div class="nav-cart" aria-label="Cart">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                        <line x1="3" y1="6" x2="21" y2="6" />
+                        <path d="M16 10a4 4 0 0 1-8 0" />
+                    </svg>
+                    <span id="cart-counter" class="cart-count">0</span>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- HERO -->
+    <header class="hero">
+        <p class="eyebrow">Codepen Challenge · Shop Layout</p>
+        <h1 class="title">MUGSY'S MUGS</h1>
+        <div class="divider"></div>
+        <p class="subtitle">Get 'em while they're hot. The finest ceramic for your daily ritual.</p>
+        <svg class="hero-icon" viewBox="0 0 512 512">
+            <path fill="currentColor" d="M127.1 146.5c1.3 7.7 8 13.5 16 13.5h16.5c9.8 0 17.6-8.5 16.3-18-3.8-28.2-16.4-54.2-36.6-74.7-14.4-14.7-23.6-33.3-26.4-53.5C111.8 5.9 105 0 96.8 0H80.4C70.6 0 63 8.5 64.1 18c3.9 31.9 18 61.3 40.6 84.4 12 12.2 19.7 27.5 22.4 44.1zm112 0c1.3 7.7 8 13.5 16 13.5h16.5c9.8 0 17.6-8.5 16.3-18-3.8-28.2-16.4-54.2-36.6-74.7-14.4-14.7-23.6-33.3-26.4-53.5C223.8 5.9 217 0 208.8 0h-16.4c-9.8 0-17.5 8.5-16.3 18 3.9 31.9 18 61.3 40.6 84.4 12 12.2 19.7 27.5 22.4 44.1zM400 192H32c-17.7 0-32 14.3-32 32v192c0 53 43 96 96 96h192c53 0 96-43 96-96h16c61.8 0 112-50.2 112-112s-50.2-112-112-112zm0 160h-16v-96h16c26.5 0 48 21.5 48 48s-21.5 48-48 48z" />
+        </svg>
+    </header>
+
+    <!-- GRID -->
+    <main class="store-grid">
+
+        <!-- Card 1 -->
+        <article class="card">
+            <div class="img-wrap">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://images.unsplash.com/photo-1643946404043-178456b0e3f8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3Nzk2NzU3MjB8&ixlib=rb-4.1.0&q=80&w=500" alt="The Classic" class="product-img" loading="lazy">
+                <div class="hover-bar"><button class="add-to-cart">Add to Cart</button></div>
+            </div>
+            <div class="card-body">
+                <div class="card-header">
+                    <h2>The Classic</h2>
+                    <span class="price">$15</span>
+                </div>
+                <p class="description">Caramelization single origin, doppio, extraction macchiato wings bar wings.</p>
+                <div class="variants">
+                    <div class="variant-options">
+                        <label class="v-btn"><input type="radio" name="c-color" value="white" checked><span class="v-ui"><span class="swatch" style="background:#F4F4F4;"></span> White</span></label>
+                        <label class="v-btn"><input type="radio" name="c-color" value="blue"><span class="v-ui"><span class="swatch" style="background:#4A6B8C;"></span> Blue</span></label>
+                        <label class="v-btn"><input type="radio" name="c-color" value="red"><span class="v-ui"><span class="swatch" style="background:#B34545;"></span> Red</span></label>
+                        <label class="v-btn"><input type="radio" name="c-color" value="black"><span class="v-ui"><span class="swatch" style="background:#222;"></span> Black</span></label>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="card">
+            <div class="img-wrap">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://images.unsplash.com/photo-1481973946307-512988dde8b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3Nzk2NzU3MjB8&ixlib=rb-4.1.0&q=80&w=500" alt="The Camper" class="product-img" loading="lazy">
+                <div class="hover-bar"><button class="add-to-cart">Add to Cart</button></div>
+            </div>
+            <div class="card-body">
+                <div class="card-header">
+                    <h2>The Camper</h2>
+                    <span class="price">$18</span>
+                </div>
+                <p class="description">Macchiato medium saucer body mug cream, medium crema extra single shot.</p>
+                <div class="variants">
+                    <div class="variant-options">
+                        <label class="v-btn"><input type="radio" name="camp-design" value="trees" checked><span class="v-ui"><span class="icon">🌲</span> Trees</span></label>
+                        <label class="v-btn"><input type="radio" name="camp-design" value="paw"><span class="v-ui"><span class="icon">🐾</span> Paws</span></label>
+                        <label class="v-btn"><input type="radio" name="camp-design" value="tent"><span class="v-ui"><span class="icon">⛺</span> Tent</span></label>
+                        <label class="v-btn"><input type="radio" name="camp-design" value="campfire"><span class="v-ui"><span class="icon">🔥</span> Fire</span></label>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="card">
+            <div class="img-wrap">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://images.unsplash.com/photo-1618124436088-0d7e0da9df34?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3Nzk2NzU3MjB8&ixlib=rb-4.1.0&q=80&w=500" alt="The Couple" class="product-img" loading="lazy">
+                <div class="hover-bar"><button class="add-to-cart">Add to Cart</button></div>
+            </div>
+            <div class="card-body">
+                <div class="card-header">
+                    <h2>The Couple</h2>
+                    <span class="price">$32</span>
+                </div>
+                <p class="description">Sugar macchiato coffee wings sweet iced fair trade saucer.</p>
+                <div class="variants">
+                    <div class="variant-options">
+                        <label class="v-btn"><input type="radio" name="couple-m1" value="mr" checked><span class="v-ui"><span class="icon">🧔🏻‍♂️</span> Mr.</span></label>
+                        <label class="v-btn"><input type="radio" name="couple-m1" value="mrs"><span class="v-ui"><span class="icon">👩🏻</span> Mrs.</span></label>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="card">
+            <div class="img-wrap">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://images.unsplash.com/photo-1711915534479-1528c78e918b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3Nzk2NzY3MTd8&ixlib=rb-4.1.0&q=80&w=500" alt="The Ridge" class="product-img" loading="lazy">
+                <div class="hover-bar"><button class="add-to-cart">Add to Cart</button></div>
+            </div>
+            <div class="card-body">
+                <div class="card-header">
+                    <h2>The Ridge</h2>
+                    <span class="price">$15</span>
+                </div>
+                <p class="description">Affogato, trifecta organic mocha beans as brewed. Decaffeinated that, aged whipped.</p>
+                <div class="variants">
+                    <div class="variant-options">
+                        <label class="v-btn"><input type="radio" name="r-color" value="ivory" checked><span class="v-ui"><span class="swatch" style="background:#F2EBE1;"></span> Ivory</span></label>
+                        <label class="v-btn"><input type="radio" name="r-color" value="moss"><span class="v-ui"><span class="swatch" style="background:#5C6B55;"></span> Moss</span></label>
+                        <label class="v-btn"><input type="radio" name="r-color" value="purple"><span class="v-ui"><span class="swatch" style="background:#634D69;"></span> Purple</span></label>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Card 5 -->
+        <article class="card">
+            <div class="img-wrap">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://images.unsplash.com/photo-1615659412252-25aef364d405?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3Nzk2NzY5Mjh8&ixlib=rb-4.1.0&q=80&w=500" alt="Dreams" class="product-img" loading="lazy">
+                <div class="hover-bar"><button class="add-to-cart">Add to Cart</button></div>
+            </div>
+            <div class="card-body">
+                <div class="card-header">
+                    <h2>Dreams</h2>
+                    <span class="price">$20</span>
+                </div>
+                <p class="description">Caffeine organic froth extra dark aroma robust in at plunger pot, percolator skinny variety.</p>
+                <div class="variants">
+                    <p class="variant-label-title" style="margin-bottom:0;">✦ Free Shipping Included</p>
+                </div>
+            </div>
+        </article>
+
+        <!-- Card 6 -->
+        <article class="card">
+            <div class="img-wrap">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://images.unsplash.com/photo-1608662160901-f5a2422fc575?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3Nzk2NzcxMTd8&ixlib=rb-4.1.0&q=80&w=500" alt="Van Life" class="product-img" loading="lazy">
+                <div class="hover-bar"><button class="add-to-cart">Add to Cart</button></div>
+            </div>
+            <div class="card-body">
+                <div class="card-header">
+                    <h2>Van Life</h2>
+                    <span class="price">$21</span>
+                </div>
+                <p class="description">Crema, beans irish percolator galão, grinder, spoon macchiato, flavour pumpkin spice.</p>
+                <div class="variants">
+                    <p class="variant-label-title" style="color: var(--sage-main); margin-bottom:0;">Limited Edition (Only 150 made)</p>
+                </div>
+            </div>
+        </article>
+
+        <!-- Card 7 -->
+        <article class="card">
+            <div class="img-wrap">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://images.unsplash.com/photo-1521304243632-16b1b1d1cb51?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3Nzk2NzcyNzR8&ixlib=rb-4.1.0&q=80&w=500" alt="The Bold" class="product-img" loading="lazy">
+                <div class="hover-bar"><button class="add-to-cart">Add to Cart</button></div>
+            </div>
+            <div class="card-body">
+                <div class="card-header">
+                    <h2>The Bold</h2>
+                    <span class="price">$17</span>
+                </div>
+                <p class="description">Filter, single shot body strong single origin caffeine grounds wings milk.</p>
+                <div class="variants">
+                    <input type="text" class="text-input" placeholder="Type a letter (A-Z)" maxlength="1" required>
+                </div>
+            </div>
+        </article>
+
+        <!-- Card 8 -->
+        <article class="card">
+            <div class="img-wrap">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://images.unsplash.com/photo-1666779484261-1e171bc19dcd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3Nzk2Nzc1NDV8&ixlib=rb-4.1.0&q=80&w=500" alt="The Traveler" class="product-img" loading="lazy">
+                <div class="hover-bar"><button class="add-to-cart">Add to Cart</button></div>
+            </div>
+            <div class="card-body">
+                <div class="card-header">
+                    <h2>The Traveler</h2>
+                    <span class="price">$25</span>
+                </div>
+                <p class="description">Spoon seasonal cream sit froth cup half and half chicory irish cinnamon shop organic.</p>
+                <div class="variants">
+                    <div class="variant-options">
+                        <label class="v-btn"><input type="radio" name="t-finish" value="copper" checked><span class="v-ui"><span class="swatch" style="background:linear-gradient(135deg, #b87333, #e29f6b);"></span> Copper</span></label>
+                        <label class="v-btn"><input type="radio" name="t-finish" value="silver"><span class="v-ui"><span class="swatch" style="background:linear-gradient(135deg, #aaa, #e6e6e6);"></span> Silver</span></label>
+                        <label class="v-btn"><input type="radio" name="t-finish" value="matte"><span class="v-ui"><span class="swatch" style="background:#333;"></span> Matte</span></label>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+    </main>
+
+    <script>
+        // =============================================
+        // Название: mugsy mugs shop
+        // Перевод: магазин кружек магзи
+        // Версия: 2.0
+        // Описание: Магазин кружек с адаптацией
+        // =============================================
+
+        document.addEventListener("DOMContentLoaded", () => {
+
+            // --- 1. THEME TOGGLE ---
+            const themeToggle = document.getElementById("theme-toggle");
+            document.documentElement.setAttribute("data-theme", "dark");
+            themeToggle.checked = true;
+
+            themeToggle.addEventListener("change", (e) => {
+                document.documentElement.setAttribute("data-theme", e.target.checked ? "dark" : "light");
+            });
+
+            // --- 2. MOUSE TRACKING (только на десктопе) ---
+            if (window.innerWidth > 768) {
+                document.addEventListener("mousemove", (e) => {
+                    const x = e.clientX / window.innerWidth;
+                    const y = e.clientY / window.innerHeight;
+                    document.documentElement.style.setProperty("--mouse-x", x);
+                    document.documentElement.style.setProperty("--mouse-y", y);
+                });
+            }
+
+            // --- 3. IMAGE REVEAL ---
+            const images = document.querySelectorAll(".product-img");
+            const imageObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        const realSrc = img.getAttribute("data-src");
+                        if (realSrc) {
+                            const tempImg = new Image();
+                            tempImg.src = realSrc;
+                            tempImg.onload = () => {
+                                img.src = realSrc;
+                                img.removeAttribute("data-src");
+                                setTimeout(() => img.classList.add("is-revealed"), 50);
+                            };
+                        }
+                        imageObserver.unobserve(img);
+                    }
+                });
+            }, {
+                root: null,
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px"
+            });
+
+            images.forEach((img) => imageObserver.observe(img));
+
+            // --- 4. CART COUNTER ---
+            let cartTotal = 0;
+            const cartCounter = document.getElementById("cart-counter");
+            const addButtons = document.querySelectorAll(".add-to-cart");
+
+            addButtons.forEach((button) => {
+                button.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    cartTotal++;
+                    cartCounter.textContent = cartTotal;
+                    cartCounter.classList.remove("pop");
+                    void cartCounter.offsetWidth;
+                    cartCounter.classList.add("pop");
+                });
+            });
+
+            // --- 5. MOBILE MENU TOGGLE ---
+            const menuToggle = document.getElementById("mobileMenuToggle");
+            const navbar = document.getElementById("navbar");
+
+            if (menuToggle && navbar) {
+                menuToggle.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    navbar.classList.toggle("mobile-menu-open");
+                    const isOpen = navbar.classList.contains("mobile-menu-open");
+                    menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Toggle menu");
+                });
+
+                // Закрываем меню при клике на ссылку
+                document.querySelectorAll(".mobile-nav-links a").forEach((link) => {
+                    link.addEventListener("click", () => {
+                        navbar.classList.remove("mobile-menu-open");
+                        menuToggle.setAttribute("aria-label", "Toggle menu");
+                    });
+                });
+
+                // Закрываем при клике вне меню
+                document.addEventListener("click", (e) => {
+                    if (!navbar.contains(e.target) && navbar.classList.contains("mobile-menu-open")) {
+                        navbar.classList.remove("mobile-menu-open");
+                        menuToggle.setAttribute("aria-label", "Toggle menu");
+                    }
+                });
+            }
+
+            // --- CONSOLE LOG ---
+            console.log('☕ Mugsy\'s Mugs Shop initialized');
+            console.log('📛 Название: mugsy mugs shop');
+            console.log('📛 Перевод: магазин кружек магзи');
+            console.log('📱 Адаптировано для мобильных устройств');
+        });
+    </script>
+</body>
+</html>
